@@ -16,7 +16,6 @@
 
     <main>
 
-        <!-- HERO SECTION -->
         <section class="hero" id="home">
 
             <div class="hero-content">

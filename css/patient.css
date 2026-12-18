@@ -55,8 +55,8 @@ body {
 
 .sidebar-nav a:hover,
 .sidebar-nav a.active {
-    background: #286987;
-    color: white;
+    background: #2563eb;
+    color: #fff;
 }
 
 .logout-link {

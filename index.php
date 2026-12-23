@@ -49,7 +49,7 @@
         </section>
 
 
-        <!-- ABOUT SECTION -->
+       
         <section class="about section-padding" id="about">
 
             <div class="section-heading">

@@ -1,3 +1,55 @@
+<?php
+
+if($_SERVER["REQUEST_METHOD"] === "POST"){
+    $full_name = trim($_POST["full_name"]);
+    $email = trim($_POST["email"]);
+    $phone = trim($_POST["phone"]);
+    $gender = $_POST["gender"];
+
+    $password = $_POST["password"];
+    $confirm_password = $_POST["confirm_password"];
+
+    if ($password !== $confirm_password) {
+        echo "Passwords do not match!";
+    } else {
+      require_once __DIR__ . "/config/database.php";
+      $database = new Database();
+      $conn = $database->connect();
+      $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+
+
+// Insert into users table
+$sql = "INSERT INTO users (full_name, email, password, role)
+        VALUES (:full_name, :email, :password, 'patient')";
+
+$insert = $conn->prepare($sql);
+
+$insert->execute([
+    ":full_name" => $full_name,
+    ":email" => $email,
+    ":password" => $hashed_password,
+]);
+
+$user_id = $conn->lastInsertId();
+
+$sql = "INSERT INTO patients(user_id, phone, gender)
+        VALUES (:user_id, :phone, :gender)";
+
+$insert = $conn->prepare($sql);
+
+$insert-> execute([
+    ":user_id" => $user_id,
+    ":phone" => $phone,
+    ":gender" =>$gender
+]);
+
+ header("Location: login.php");
+ exit();
+
+    }
+}
+
+?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -73,9 +125,9 @@
                         <label for="gender">Gender</label>
                         <select id="gender" name="gender" required>
                             <option value="">Select your gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
                         </select>
                     </div>
 

@@ -1,5 +1,13 @@
-
 <?php
+
+session_start();
+
+if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
+    header("Location: ../login.php");
+    exit();
+}
+
+
 $adminName = "Admin";
 
 $totalDoctors = 5;
@@ -35,105 +43,108 @@ $appointments = [
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="../css/admin.css">
 </head>
+
 <body>
 
-<div class="dashboard-container">
+    <div class="dashboard-container">
 
-    <?php include "../includes/admin-sidebar.php"; ?>
+        <?php include "../includes/admin-sidebar.php"; ?>
 
-    <main class="main-content">
+        <main class="main-content">
 
-        <?php include "../includes/admin-header.php"; ?>
+            <?php include "../includes/admin-header.php"; ?>
 
-        <section class="dashboard-content">
+            <section class="dashboard-content">
 
-            <div class="welcome-section">
-                <h1>Welcome, Administrator</h1>
-                <p>Here's an overview of your healthcare center.</p>
-            </div>
-
-            <!-- Statistics -->
-            <div class="stats-container">
-
-                <div class="stat-card">
-                    <h3>Total Doctors</h3>
-                    <p><?= $totalDoctors ?></p>
+                <div class="welcome-section">
+                    <h1>Welcome, Administrator</h1>
+                    <p>Here's an overview of your healthcare center.</p>
                 </div>
 
-                <div class="stat-card">
-                    <h3>Total Patients</h3>
-                    <p><?= $totalPatients ?></p>
+                <!-- Statistics -->
+                <div class="stats-container">
+
+                    <div class="stat-card">
+                        <h3>Total Doctors</h3>
+                        <p><?= $totalDoctors ?></p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Patients</h3>
+                        <p><?= $totalPatients ?></p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Appointments</h3>
+                        <p><?= $totalAppointments ?></p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Pending Appointments</h3>
+                        <p><?= $pendingAppointments ?></p>
+                    </div>
+
                 </div>
 
-                <div class="stat-card">
-                    <h3>Total Appointments</h3>
-                    <p><?= $totalAppointments ?></p>
-                </div>
+                <!-- Recent Appointments -->
+                <div class="appointment-section">
 
-                <div class="stat-card">
-                    <h3>Pending Appointments</h3>
-                    <p><?= $pendingAppointments ?></p>
-                </div>
+                    <h2>Recent Appointments</h2>
 
-            </div>
+                    <div class="table-responsive">
 
-            <!-- Recent Appointments -->
-            <div class="appointment-section">
+                        <table class="appointment-table">
 
-                <h2>Recent Appointments</h2>
-
-                <div class="table-responsive">
-
-                    <table class="appointment-table">
-
-                        <thead>
-                            <tr>
-                                <th>Patient</th>
-                                <th>Doctor</th>
-                                <th>Date</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <?php foreach ($appointments as $appointment): ?>
-
+                            <thead>
                                 <tr>
-                                    <td><?= htmlspecialchars($appointment['patient']) ?></td>
-                                    <td><?= htmlspecialchars($appointment['doctor']) ?></td>
-                                    <td><?= htmlspecialchars($appointment['date']) ?></td>
-                                    <td><?= htmlspecialchars($appointment['time']) ?></td>
-
-                                    <td>
-                                        <span class="status <?= strtolower($appointment['status']) ?>">
-                                            <?= htmlspecialchars($appointment['status']) ?>
-                                        </span>
-                                    </td>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
                                 </tr>
+                            </thead>
 
-                            <?php endforeach; ?>
+                            <tbody>
 
-                        </tbody>
+                                <?php foreach ($appointments as $appointment): ?>
 
-                    </table>
+                                    <tr>
+                                        <td><?= htmlspecialchars($appointment['patient']) ?></td>
+                                        <td><?= htmlspecialchars($appointment['doctor']) ?></td>
+                                        <td><?= htmlspecialchars($appointment['date']) ?></td>
+                                        <td><?= htmlspecialchars($appointment['time']) ?></td>
+
+                                        <td>
+                                            <span class="status <?= strtolower($appointment['status']) ?>">
+                                                <?= htmlspecialchars($appointment['status']) ?>
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </div>
 
-            </div>
+            </section>
 
-        </section>
+        </main>
 
-    </main>
-
-</div>
+    </div>
 
 </body>
+
 </html>

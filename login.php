@@ -1,12 +1,68 @@
+<?php
 
+session_start();
+
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $email = trim($_POST["email"]);
+    $password = $_POST["password"];
+
+    require_once __DIR__ . "/config/database.php";
+
+    $database = new Database();
+    $conn = $database->connect();
+
+    $sql = "SELECT * FROM users WHERE email = :email";
+
+    $login = $conn->prepare($sql);
+
+    $login->execute([
+        ":email" => $email
+    ]);
+
+    $user = $login->fetch(PDO::FETCH_ASSOC);
+
+
+    if (!$user) {
+        echo "User not found!";
+    } else {
+        echo "User found: " . $user["full_name"];
+
+        if (password_verify($password, $user["password"])) {
+
+            $_SESSION["user_id"] = $user["user_id"];
+            $_SESSION["full_name"] = $user["full_name"];
+            $_SESSION["role"] = $user["role"];
+
+            if ($user["role"] === "patient") {
+                header("Location: patient/dashboard.php");
+
+            } elseif ($user["role"] === "doctor") {
+                header("Location: doctor/dashboard.php");
+
+            } elseif ($user["role"] === "admin") {
+                header("Location: admin/dashboard.php");
+            }
+
+            exit();
+        } else {
+            echo "Incorrect password!";
+        }
+    }
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | MediConnect</title>
     <link rel="stylesheet" href="css/auth.css">
 </head>
+
 <body>
 
     <main class="auth-page">
@@ -34,36 +90,22 @@
                     <p>Sign in to continue to your account.</p>
                 </div>
 
-                <form action="login.php" method="POST" id="loginForm">
+                <form action="login.php" method="POST" id="loginForm" autocomplete="off">
 
                     <div class="auth-input-group">
                         <label for="email">Email Address</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter your email"
-                            required
-                        >
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required
+                            autocomplete="off">
                     </div>
 
                     <div class="auth-input-group">
                         <label for="password">Password</label>
 
                         <div class="password-field">
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="Enter your password"
-                                required
-                            >
+                            <input type="password" id="password" name="password" placeholder="Enter your password"
+                                required autocomplete="new-password">
 
-                            <button
-                                type="button"
-                                class="password-toggle"
-                                data-target="password"
-                            >
+                            <button type="button" class="password-toggle" data-target="password">
                                 Show
                             </button>
                         </div>
@@ -92,4 +134,5 @@
 
     <script src="js/auth.js"></script>
 </body>
+
 </html>

@@ -344,7 +344,62 @@ th {
     font-weight: 500;
     overflow-wrap: anywhere;
 }
+.profile-details {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 25px;
+    max-width: 1150px;
+}
 
+.profile-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-item label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.profile-item input,
+.profile-item select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.profile-item input:focus,
+.profile-item select:focus {
+    border-color: #2563eb;
+}
+
+.profile-details button {
+    grid-column: 1 / -1;
+    width: fit-content;
+    padding: 12px 24px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.profile-item #pemail{
+    width: 150%;
+}
+.profile-details button:hover {
+    background: #1d4ed8;
+}
 @media (max-width: 1024px) {
     .stats-container {
         grid-template-columns: repeat(2, 1fr);
@@ -410,6 +465,9 @@ th {
 
     .profile-details {
         gap: 20px;
+    }
+     .profile-details {
+        grid-template-columns: 1fr;
     }
 }
 

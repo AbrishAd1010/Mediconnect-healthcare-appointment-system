@@ -11,13 +11,19 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "doctor") {
 require_once __DIR__ . "/../config/database.php";
 
 $database = new Database();
+
+
 $conn = $database->connect();
 
 
 $user_id = $_SESSION["user_id"];
 
 
-$sql = "SELECT doctor_id FROM doctors WHERE user_id = :user_id";
+$sql = "SELECT doctors.doctor_id, users.full_name
+        FROM doctors
+        JOIN users ON doctors.user_id = users.user_id
+        WHERE doctors.user_id = :user_id";
+;
 
 $stmt = $conn->prepare($sql);
 
@@ -26,7 +32,68 @@ $stmt->execute([
 ]);
 
 $doctor = $stmt->fetch(PDO::FETCH_ASSOC);
+
 $doctor_id = $doctor["doctor_id"];
+
+
+if (isset($_POST["remove_schedule"])) {
+
+    $schedule_id = $_POST["schedule_id"];
+
+    $sql = "DELETE FROM schedules
+            WHERE schedule_id = :schedule_id
+            AND doctor_id = :doctor_id
+            AND is_booked = 0";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->execute([
+        ":schedule_id" => $schedule_id,
+        ":doctor_id" => $doctor_id
+    ]);
+
+    if ($stmt->rowCount() > 0) {
+        $_SESSION["scheduleMessage"] = "Schedule removed successfully!";
+    } else {
+        $_SESSION["scheduleMessage"] = "Schedule could not be removed. It may already be booked.";
+    }
+
+    header("Location: my-schedule.php");
+    exit();
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $date = $_POST["date"];
+    $start_time = $_POST["start_time"];
+    $end_time = $_POST["end_time"];
+
+    $sql = "INSERT INTO schedules
+            (doctor_id, available_date, start_time, end_time)
+            VALUES
+            (:doctor_id, :available_date, :start_time, :end_time)";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->execute([
+        ":doctor_id" => $doctor_id,
+        ":available_date" => $date,
+        ":start_time" => $start_time,
+        ":end_time" => $end_time
+    ]);
+
+    $_SESSION["scheduleMessage"] = "Schedule added successfully!";
+
+    header("Location: my-schedule.php");
+    exit();
+}
+
+//retrives the sucess message
+
+if (isset($_SESSION["scheduleMessage"])) {
+    $successMessage = $_SESSION["scheduleMessage"];
+    unset($_SESSION["scheduleMessage"]);
+}
 
 
 $sql = "SELECT schedule_id, available_date, start_time, end_time, is_booked
@@ -41,6 +108,8 @@ $stmt->execute([
 ]);
 
 $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+
 
 
 
@@ -72,6 +141,11 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h1>My Schedule</h1>
                     <p>Manage your available appointment dates and times.</p>
                 </div>
+                <?php if (isset($successMessage)): ?>
+                    <p class="success-message">
+                        <?= htmlspecialchars($successMessage) ?>
+                    </p>
+                <?php endif; ?>
 
                 <div class="schedule-container">
 
@@ -132,9 +206,14 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </td>
 
                                         <td>
-                                            <button type="button" class="action-btn reject-btn">
-                                                Remove
-                                            </button>
+                                            <form action="" method="POST">
+                                                <input type="hidden" name="schedule_id"
+                                                    value="<?= $schedule['schedule_id'] ?>">
+
+                                                <button type="submit" name="remove_schedule" class="action-btn reject-btn">
+                                                    Remove
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

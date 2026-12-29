@@ -1,42 +1,81 @@
 <?php
 
-
-
 session_start();
+
+// Check whether the doctor is logged in
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "doctor") {
     header("Location: ../login.php");
     exit();
 }
 
+// Database connection
+require_once __DIR__ . "/../config/database.php";
 
-$doctorName = "Dr. Sarah Johnson";
+$database = new Database();
+$conn = $database->connect();
 
-$totalAppointments = 12;
-$pendingAppointments = 4;
-$confirmedAppointments = 5;
-$completedAppointments = 3;
+// Get doctor's information
+$sql = "SELECT doctor_id, specialization
+        FROM doctors
+        WHERE user_id = :user_id";
 
-// Temporary appointment data
-$appointments = [
-    [
-        "patient" => "John Smith",
-        "date" => "December 16, 2026",
-        "time" => "10:00 AM",
-        "status" => "Confirmed"
-    ],
-    [
-        "patient" => "Mary Johnson",
-        "date" => "December 16, 2026",
-        "time" => "11:00 AM",
-        "status" => "Pending"
-    ],
-    [
-        "patient" => "David Brown",
-        "date" => "December 16, 2026",
-        "time" => "02:00 PM",
-        "status" => "Confirmed"
-    ]
-];
+$stmt = $conn->prepare($sql);
+
+$stmt->execute([
+    ":user_id" => $_SESSION["user_id"]
+]);
+
+$doctor = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$doctor_id = $doctor["doctor_id"];
+$doctorName = $_SESSION["full_name"];
+
+// Get appointment statistics
+$sql = "SELECT
+        COUNT(*) AS total,
+        SUM(status = 'pending') AS pending,
+        SUM(status = 'confirmed') AS confirmed,
+        SUM(status = 'completed') AS completed,
+        SUM(status = 'cancelled') AS cancelled
+        FROM appointments
+        WHERE doctor_id = :doctor_id";
+
+$stmt = $conn->prepare($sql);
+
+$stmt->execute([
+    ":doctor_id" => $doctor_id
+]);
+
+$stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$totalAppointments = $stats["total"];
+$pendingAppointments = $stats["pending"] ?? 0;
+$confirmedAppointments = $stats["confirmed"] ?? 0;
+$completedAppointments = $stats["completed"] ?? 0;
+
+
+// Fetch today's appointments
+$sql = "SELECT users.full_name AS patient,
+               schedules.available_date,
+               schedules.start_time,
+               schedules.end_time,
+               appointments.status
+        FROM appointments
+        JOIN patients ON appointments.patient_id = patients.patient_id
+        JOIN users ON patients.user_id = users.user_id
+        JOIN schedules ON appointments.schedule_id = schedules.schedule_id
+        WHERE appointments.doctor_id = :doctor_id
+        AND schedules.available_date = CURDATE()
+        ORDER BY schedules.start_time";
+
+$stmt = $conn->prepare($sql);
+
+$stmt->execute([
+    ":doctor_id" => $doctor_id
+]);
+
+$appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <!DOCTYPE html>
@@ -87,6 +126,12 @@ $appointments = [
                         <h2><?= $completedAppointments ?></h2>
                         <p>Completed</p>
                     </div>
+                    <div class="stat-card">
+                        <h2><?= $stats["cancelled"] ?></h2> 
+                        <p>
+                           Cancelled Appointments
+                        </p>
+                    </div>
 
                 </div>
 
@@ -95,6 +140,7 @@ $appointments = [
                     <h2>Today's Appointments</h2>
 
                     <div class="table-responsive">
+
                         <table class="appointment-table">
 
                             <thead>
@@ -107,21 +153,49 @@ $appointments = [
                             </thead>
 
                             <tbody>
-                                <?php foreach ($appointments as $appointment): ?>
+
+                                <?php if (count($appointments) > 0): ?>
+
+                                    <?php foreach ($appointments as $appointment): ?>
+
+                                        <tr>
+
+                                            <td>
+                                                <?= htmlspecialchars($appointment["patient"]) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("F d, Y", strtotime($appointment["available_date"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("h:i A", strtotime($appointment["start_time"])) ?>
+                                                -
+                                                <?= date("h:i A", strtotime($appointment["end_time"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <span class="status <?= strtolower($appointment["status"]) ?>">
+                                                    <?= htmlspecialchars(ucfirst($appointment["status"])) ?>
+                                                </span>
+                                            </td>
+
+                                        </tr>
+
+                                    <?php endforeach; ?>
+
+                                <?php else: ?>
+
                                     <tr>
-                                        <td><?= htmlspecialchars($appointment['patient']) ?></td>
-                                        <td><?= htmlspecialchars($appointment['date']) ?></td>
-                                        <td><?= htmlspecialchars($appointment['time']) ?></td>
-                                        <td>
-                                            <span class="status <?= strtolower($appointment['status']) ?>">
-                                                <?= htmlspecialchars($appointment['status']) ?>
-                                            </span>
-                                        </td>
+                                        <td colspan="4">No appointments scheduled for today.</td>
                                     </tr>
-                                <?php endforeach; ?>
+
+                                <?php endif; ?>
+
                             </tbody>
 
                         </table>
+
                     </div>
 
                 </div>

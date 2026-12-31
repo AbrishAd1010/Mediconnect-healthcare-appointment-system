@@ -1,4 +1,36 @@
+<?php
 
+require_once __DIR__ . "/config/database.php";
+
+$database = new Database();
+$conn = $database->connect();
+
+$successMessage = "";
+$errorMessage = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $name = trim($_POST["name"]);
+    $email = trim($_POST["email"]);
+    $subject = trim($_POST["subject"]);
+    $message = trim($_POST["message"]);
+
+    $sql = "INSERT INTO contact_messages (name, email, subject, message)
+            VALUES (:name, :email, :subject, :message)";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->execute([
+        ":name" => $name,
+        ":email" => $email,
+        ":subject" => $subject,
+        ":message" => $message
+    ]);
+
+    $successMessage = "Your message has been sent successfully!";
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -97,53 +129,32 @@
 
                     <div class="form-group">
                         <label for="name">Full Name</label>
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            placeholder="Enter your full name"
-                            required
-                        >
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email Address</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter your email address"
-                            required
-                        >
+                        <input type="email" id="email" name="email" placeholder="Enter your email address" required>
                     </div>
 
                     <div class="form-group">
                         <label for="subject">Subject</label>
-                        <input
-                            type="text"
-                            id="subject"
-                            name="subject"
-                            placeholder="Enter message subject"
-                            required
-                        >
+                        <input type="text" id="subject" name="subject" placeholder="Enter message subject" required>
                     </div>
 
                     <div class="form-group">
                         <label for="message">Your Message</label>
-                        <textarea
-                            id="message"
-                            name="message"
-                            rows="6"
-                            placeholder="Write your message here..."
-                            required
-                        ></textarea>
+                        <textarea id="message" name="message" rows="6" placeholder="Write your message here..."
+                            required></textarea>
                     </div>
 
                     <button type="submit" class="send-message-btn">
                         Send Message
                     </button>
 
-                    <p id="formStatus" class="form-status"></p>
+                    <p id="formStatus" class="form-status">
+                        <?= $successMessage ?>
+                    </p>
 
                 </form>
 

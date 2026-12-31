@@ -1,7 +1,5 @@
 
-/* =========================
-   1. GLOBAL STYLES
-========================= */
+
 
 * {
     margin: 0;
@@ -45,9 +43,6 @@ img {
 }
 
 
-/* =========================
-   2. HEADER AND NAVIGATION
-========================= */
 
 .header {
     position: sticky;
@@ -132,9 +127,8 @@ img {
 }
 
 
-/* =========================
-   3. HERO SECTION
-========================= */
+
+
 
 .hero {
     min-height: 570px;
@@ -211,9 +205,6 @@ img {
 }
 
 
-/* =========================
-   4. SECTION HEADINGS
-========================= */
 
 .section-heading {
     text-align: center;
@@ -231,9 +222,6 @@ img {
 }
 
 
-/* =========================
-   5. ABOUT SECTION
-========================= */
 
 .about-content {
     display: flex;
@@ -264,9 +252,7 @@ img {
 }
 
 
-/* =========================
-   6. SERVICES SECTION
-========================= */
+
 
 .services,
 .why-us {
@@ -359,9 +345,6 @@ img {
 }
 
 
-/* =========================
-   8. CALL TO ACTION
-========================= */
 
 .cta {
     padding: 70px 8%;
@@ -389,9 +372,6 @@ img {
 }
 
 
-/* =========================
-   9. FOOTER
-========================= */
 
 .footer {
     background: #152d40;
@@ -496,7 +476,6 @@ img {
     transform: translateY(-3px);
 }
 
-/* WHO WE ARE */
 
 .who-we-are {
     display: flex;
@@ -529,7 +508,6 @@ img {
     margin-bottom: 18px;
 }
 
-/* SECTION HEADINGS */
 
 .section-heading {
     text-align: center;
@@ -548,7 +526,6 @@ img {
     line-height: 1.7;
 }
 
-/* MISSION AND VISION */
 
 .mission-vision {
     padding: 80px 8%;
@@ -584,7 +561,6 @@ img {
     line-height: 1.8;
 }
 
-/* WHY CHOOSE US */
 
 .why-choose {
     padding: 80px 8%;
@@ -623,7 +599,6 @@ img {
     line-height: 1.7;
 }
 
-/* CALL TO ACTION */
 
 .about-cta {
     text-align: center;
@@ -652,10 +627,6 @@ img {
     color: #10538a;
 }
 
-
-/* DOCTORS PAGE */
-
-/* HERO SECTION */
 
 .doctors-hero {
     min-height: 370px;
@@ -707,7 +678,6 @@ img {
     background: #10538a;
 }
 
-/* INTRODUCTION */
 
 .doctors-intro {
     text-align: center;
@@ -727,7 +697,6 @@ img {
     line-height: 1.8;
 }
 
-/* DOCTORS LIST */
 
 .doctors-list {
     padding: 40px 8% 80px;
@@ -753,7 +722,6 @@ img {
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
 }
 
-/* DOCTOR IMAGE */
 
 .doctor-image {
     width: 380px;
@@ -770,7 +738,6 @@ img {
     display: block;
 }
 
-/* DOCTOR INFORMATION */
 
 .doctor-details {
     padding: 30px 30px 30px 0;
@@ -829,7 +796,6 @@ img {
     background: #10538a;
 }
 
-/* CALL TO ACTION */
 
 .doctors-cta {
     text-align: center;
@@ -895,7 +861,6 @@ img {
     line-height: 1.8;
 }
 
-/* INTRODUCTION */
 
 .contact-intro {
     text-align: center;
@@ -915,7 +880,6 @@ img {
     line-height: 1.8;
 }
 
-/* CONTACT CONTAINER */
 
 .contact-container {
     display: grid;
@@ -924,7 +888,6 @@ img {
     padding: 40px 8% 80px;
 }
 
-/* CONTACT INFORMATION */
 
 .contact-information {
     background: #1769aa;
@@ -991,7 +954,6 @@ img {
     line-height: 1.7;
 }
 
-/* CONTACT FORM */
 
 .contact-form-container {
     padding: 35px;
@@ -1069,7 +1031,6 @@ img {
     font-size: 14px;
 }
 
-/* LOCATION */
 
 .location-section {
     padding: 60px 8% 80px;
@@ -1130,6 +1091,73 @@ img {
 
 .contact-cta a:hover {
     background: #eaf4fc;
+}
+
+/* CONTACT MESSAGES PAGE */
+
+.messages-page {
+    padding: 30px;
+}
+
+.messages-header {
+    margin-bottom: 25px;
+}
+
+.messages-header h1 {
+    font-size: 28px;
+    color: #1769aa;
+    margin-bottom: 8px;
+}
+
+.messages-header p {
+    color: #687887;
+    font-size: 15px;
+}
+
+.messages-table-container {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+
+.messages-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.messages-table th {
+    background: #eaf4fc;
+    color: #1769aa;
+    padding: 15px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.messages-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e5edf3;
+    color: #263746;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.messages-table tr:hover {
+    background: #f7fafc;
+}
+
+.messages-table td:nth-child(4) {
+    min-width: 250px;
+    max-width: 400px;
+    overflow-wrap: anywhere;
+}
+
+.messages-table td:last-child {
+    white-space: nowrap;
+    color: #687887;
+    font-size: 13px;
 }
 
 @media (max-width: 900px) {
@@ -1406,5 +1434,5 @@ img {
     .contact-cta h2 {
         font-size: 25px;
     }
-
+}
 }

@@ -388,6 +388,72 @@ body {
 .reject-btn:hover {
     background-color: #b02a37;
 }
+/* CONTACT MESSAGES PAGE */
+
+.messages-page {
+    padding: 30px;
+}
+
+.messages-header {
+    margin-bottom: 25px;
+}
+
+.messages-header h1 {
+    font-size: 28px;
+    color: #1769aa;
+    margin-bottom: 8px;
+}
+
+.messages-header p {
+    color: #687887;
+    font-size: 15px;
+}
+
+.messages-table-container {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+
+.messages-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.messages-table th {
+    background: #eaf4fc;
+    color: #1769aa;
+    padding: 15px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.messages-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e5edf3;
+    color: #263746;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.messages-table tr:hover {
+    background: #f7fafc;
+}
+
+.messages-table td:nth-child(4) {
+    min-width: 250px;
+    max-width: 400px;
+    overflow-wrap: anywhere;
+}
+
+.messages-table td:last-child {
+    white-space: nowrap;
+    color: #687887;
+    font-size: 13px;
+}
 
 @media (max-width: 1024px) {
     .stats-container {

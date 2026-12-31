@@ -1,44 +1,64 @@
+
 <?php
 
 session_start();
 
+// Check whether the admin is logged in
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
     header("Location: ../login.php");
     exit();
 }
 
+// Connect to database
+require_once __DIR__ . "/../config/database.php";
 
-$adminName = "Admin";
+$database = new Database();
+$conn = $database->connect();
 
-$totalDoctors = 5;
-$totalPatients = 120;
-$totalAppointments = 45;
-$pendingAppointments = 8;
+// Get admin name
+$adminName = $_SESSION["full_name"];
 
-// Temporary appointment data
-$appointments = [
-    [
-        "patient" => "John Smith",
-        "doctor" => "Dr. Sarah Johnson",
-        "date" => "December 18, 2026",
-        "time" => "10:00 AM",
-        "status" => "Pending"
-    ],
-    [
-        "patient" => "Mary Johnson",
-        "doctor" => "Dr. Michael Brown",
-        "date" => "December 18, 2026",
-        "time" => "11:00 AM",
-        "status" => "Confirmed"
-    ],
-    [
-        "patient" => "David Brown",
-        "doctor" => "Dr. Sarah Johnson",
-        "date" => "December 19, 2026",
-        "time" => "02:00 PM",
-        "status" => "Pending"
-    ]
-];
+// Count doctors
+$sql = "SELECT COUNT(*) FROM users WHERE role = 'doctor'";
+$stmt = $conn->query($sql);
+$totalDoctors = $stmt->fetchColumn();
+
+// Count patients
+// Count patients
+$sql = "SELECT COUNT(*) FROM patients";
+$stmt = $conn->query($sql);
+$totalPatients = $stmt->fetchColumn();
+
+// Count all appointments
+$sql = "SELECT COUNT(*) FROM appointments";
+$stmt = $conn->query($sql);
+$totalAppointments = $stmt->fetchColumn();
+
+// Count pending appointments
+$sql = "SELECT COUNT(*) FROM appointments WHERE status = 'pending'";
+$stmt = $conn->query($sql);
+$pendingAppointments = $stmt->fetchColumn();
+
+// Fetch recent appointments
+$sql = "SELECT
+            patient_user.full_name AS patient_name,
+            doctor_user.full_name AS doctor_name,
+            schedules.available_date,
+            schedules.start_time,
+            schedules.end_time,
+            appointments.status
+        FROM appointments
+        JOIN patients ON appointments.patient_id = patients.patient_id
+        JOIN users AS patient_user ON patients.user_id = patient_user.user_id
+        JOIN doctors ON appointments.doctor_id = doctors.doctor_id
+        JOIN users AS doctor_user ON doctors.user_id = doctor_user.user_id
+        JOIN schedules ON appointments.schedule_id = schedules.schedule_id
+        ORDER BY appointments.created_at DESC
+        LIMIT 5";
+
+$stmt = $conn->query($sql);
+$appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <!DOCTYPE html>
@@ -114,22 +134,47 @@ $appointments = [
 
                             <tbody>
 
-                                <?php foreach ($appointments as $appointment): ?>
+                                <?php if (empty($appointments)): ?>
 
                                     <tr>
-                                        <td><?= htmlspecialchars($appointment['patient']) ?></td>
-                                        <td><?= htmlspecialchars($appointment['doctor']) ?></td>
-                                        <td><?= htmlspecialchars($appointment['date']) ?></td>
-                                        <td><?= htmlspecialchars($appointment['time']) ?></td>
-
-                                        <td>
-                                            <span class="status <?= strtolower($appointment['status']) ?>">
-                                                <?= htmlspecialchars($appointment['status']) ?>
-                                            </span>
-                                        </td>
+                                        <td colspan="5">There are no appointments yet.</td>
                                     </tr>
 
-                                <?php endforeach; ?>
+                                <?php else: ?>
+
+                                    <?php foreach ($appointments as $appointment): ?>
+
+                                        <tr>
+
+                                            <td>
+                                                <?= htmlspecialchars($appointment["patient_name"]) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($appointment["doctor_name"]) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("F d, Y", strtotime($appointment["available_date"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("h:i A", strtotime($appointment["start_time"])) ?>
+                                                -
+                                                <?= date("h:i A", strtotime($appointment["end_time"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <span class="status <?= strtolower($appointment["status"]) ?>">
+                                                    <?= htmlspecialchars(ucfirst($appointment["status"])) ?>
+                                                </span>
+                                            </td>
+
+                                        </tr>
+
+                                    <?php endforeach; ?>
+
+                                <?php endif; ?>
 
                             </tbody>
 

@@ -1,3 +1,4 @@
+
 <?php
 
 session_start();
@@ -47,6 +48,7 @@ if (isset($_POST["confirm_appointment"])) {
     exit();
 }
 
+
 // Reject an appointment
 if (isset($_POST["reject_appointment"])) {
 
@@ -69,6 +71,30 @@ if (isset($_POST["reject_appointment"])) {
     exit();
 }
 
+
+// Complete an appointment
+if (isset($_POST["complete_appointment"])) {
+
+    $appointment_id = $_POST["appointment_id"];
+
+    $sql = "UPDATE appointments
+            SET status = 'completed'
+            WHERE appointment_id = :appointment_id
+            AND doctor_id = :doctor_id
+            AND status = 'confirmed'";
+
+    $stmt = $conn->prepare($sql);
+
+    $stmt->execute([
+        ":appointment_id" => $appointment_id,
+        ":doctor_id" => $doctor_id
+    ]);
+
+    header("Location: appointments.php");
+    exit();
+}
+
+
 // Fetch all appointments assigned to this doctor
 $sql = "SELECT
             appointments.appointment_id,
@@ -89,6 +115,7 @@ $stmt = $conn->prepare($sql);
 $stmt->execute([":doctor_id" => $doctor_id]);
 
 $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 
 <!DOCTYPE html>
@@ -121,6 +148,7 @@ $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="appointment-section">
 
                     <div class="table-responsive">
+
                         <table class="appointment-table">
 
                             <thead>
@@ -135,66 +163,103 @@ $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </thead>
 
                             <tbody>
+
                                 <?php if (empty($appointments)): ?>
+
                                     <tr>
                                         <td colspan="6">There are no appointments yet.</td>
                                     </tr>
+
+                                <?php else: ?>
+
+                                    <?php foreach ($appointments as $appointment): ?>
+
+                                        <tr>
+
+                                            <td>
+                                                <?= htmlspecialchars($appointment["patient_name"]) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("F d, Y", strtotime($appointment["available_date"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= date("h:i A", strtotime($appointment["start_time"])) ?>
+                                                -
+                                                <?= date("h:i A", strtotime($appointment["end_time"])) ?>
+                                            </td>
+
+                                            <td>
+                                                <?= htmlspecialchars($appointment["reason"]) ?>
+                                            </td>
+
+                                            <td>
+                                                <span class="status <?= strtolower($appointment["status"]) ?>">
+                                                    <?= htmlspecialchars(ucfirst($appointment["status"])) ?>
+                                                </span>
+                                            </td>
+
+                                            <td>
+
+                                                <?php if ($appointment["status"] === "pending"): ?>
+
+                                                    <form method="POST">
+
+                                                        <input type="hidden" name="appointment_id"
+                                                            value="<?= $appointment["appointment_id"] ?>">
+
+                                                        <button type="submit" name="confirm_appointment"
+                                                            class="action-btn confirm-btn">
+                                                            Confirm
+                                                        </button>
+
+                                                    </form>
+
+                                                    <form method="POST">
+
+                                                        <input type="hidden" name="appointment_id"
+                                                            value="<?= $appointment["appointment_id"] ?>">
+
+                                                        <button type="submit" name="reject_appointment"
+                                                            class="action-btn reject-btn">
+                                                            Reject
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php elseif ($appointment["status"] === "confirmed"): ?>
+
+                                                    <form method="POST">
+
+                                                        <input type="hidden" name="appointment_id"
+                                                            value="<?= $appointment["appointment_id"] ?>">
+
+                                                        <button type="submit" name="complete_appointment"
+                                                            class="action-btn confirm-btn">
+                                                            Complete
+                                                        </button>
+
+                                                    </form>
+
+                                                <?php else: ?>
+
+                                                    <span class="action-text">No action</span>
+
+                                                <?php endif; ?>
+
+                                            </td>
+
+                                        </tr>
+
+                                    <?php endforeach; ?>
+
                                 <?php endif; ?>
-                                <?php foreach ($appointments as $appointment): ?>
-                                    <tr>
-                                        <td>
-                                            <?= htmlspecialchars($appointment["patient_name"]) ?>
-                                        </td>
 
-                                        <td>
-                                            <?= date("F d, Y", strtotime($appointment["available_date"])) ?>
-                                        </td>
-
-                                        <td>
-                                            <?= date("h:i A", strtotime($appointment["start_time"])) ?>
-                                            -
-                                            <?= date("h:i A", strtotime($appointment["end_time"])) ?>
-                                        </td>
-
-                                        <td>
-                                            <?= htmlspecialchars($appointment["reason"]) ?>
-                                        </td>
-
-                                        <td>
-                                            <span class="status <?= strtolower($appointment["status"]) ?>">
-                                                <?= htmlspecialchars(ucfirst($appointment["status"])) ?>
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <?php if ($appointment["status"] === "pending"): ?>
-                                                <form method="POST">
-                                                    <input type="hidden" name="appointment_id"
-                                                        value="<?= $appointment["appointment_id"] ?>">
-
-                                                    <button type="submit" name="confirm_appointment"
-                                                        class="action-btn confirm-btn">
-                                                        Confirm
-                                                    </button>
-                                                </form>
-                                                <form method="POST">
-                                                    <input type="hidden" name="appointment_id"
-                                                        value="<?= $appointment["appointment_id"] ?>">
-
-                                                    <button type="submit" name="reject_appointment"
-                                                        class="action-btn reject-btn">
-                                                        Reject
-                                                    </button>
-                                                </form>
-                                            <?php else: ?>
-                                                <span class="action-text">No action</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
                             </tbody>
 
                         </table>
+
                     </div>
 
                 </div>
@@ -208,3 +273,4 @@ $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </body>
 
 </html>
+```

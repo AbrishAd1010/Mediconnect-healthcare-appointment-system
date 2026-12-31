@@ -1,5 +1,7 @@
 
-/* GENERAL RESET */
+/* ================================
+   GENERAL RESET
+================================ */
 
 * {
     margin: 0;
@@ -13,7 +15,10 @@ body {
     background: #f2f7fb;
 }
 
-/* MAIN AUTHENTICATION LAYOUT */
+
+/* ================================
+   MAIN AUTHENTICATION LAYOUT
+================================ */
 
 .auth-page {
     min-height: 100vh;
@@ -21,50 +26,52 @@ body {
     grid-template-columns: 1fr 1fr;
 }
 
-/* LEFT IMAGE SECTION */
-
 .auth-image {
-    background:
-        linear-gradient(
-            rgba(10, 55, 90, 0.78),
-            rgba(10, 55, 90, 0.78)
-        ),
-        url("../images/about.jpg");
+    background: linear-gradient(
+        rgba(13, 65, 100, 0.75),
+        rgba(13, 65, 100, 0.75)
+    ),
+    url("../images/auth-bg.jpg");
 
-    background-position: center;
     background-size: cover;
+    background-position: center;
 
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
     padding: 50px;
     color: white;
 }
 
 .auth-image-content {
-    max-width: 480px;
+    max-width: 450px;
 }
 
 .auth-image-content h1 {
-    font-size: 42px;
+    font-size: 38px;
     line-height: 1.3;
     margin-bottom: 20px;
 }
 
 .auth-image-content p {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.8;
-    color: #e1effa;
+    color: #e2edf5;
 }
 
-/* RIGHT FORM SECTION */
+
+/* ================================
+   FORM SECTION
+================================ */
 
 .auth-form-section {
     display: flex;
-    justify-content: center;
     align-items: center;
-    padding: 45px 30px;
+    justify-content: center;
+
+    padding: 40px;
+    background: #ffffff;
 }
 
 .auth-form-container {
@@ -72,69 +79,84 @@ body {
     max-width: 430px;
 }
 
-/* LOGO */
+
+/* ================================
+   LOGO AND HEADING
+================================ */
 
 .auth-logo {
     display: inline-block;
-    color: #1769aa;
-    font-size: 27px;
-    font-weight: 700;
     text-decoration: none;
-    margin-bottom: 45px;
+    color: #0878b9;
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 30px;
 }
 
-/* HEADING */
-
 .auth-heading {
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .auth-heading h2 {
     font-size: 30px;
-    margin-bottom: 10px;
+    color: #183b56;
+    margin-bottom: 8px;
 }
 
 .auth-heading p {
-    color: #777;
+    font-size: 14px;
+    color: #718096;
     line-height: 1.6;
 }
 
-/* INPUT FIELDS */
+
+/* ================================
+   FORM INPUTS
+================================ */
 
 .auth-input-group {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .auth-input-group label {
     display: block;
     font-size: 14px;
     font-weight: 600;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
+    color: #183b56;
 }
 
 .auth-input-group input,
 .auth-input-group select {
     width: 100%;
-    height: 48px;
-    padding: 0 14px;
-    border: 1px solid #d8e0e8;
+    height: 45px;
+    padding: 0 12px;
+
+    border: 1px solid #d4e0e9;
     border-radius: 6px;
-    outline: none;
+
     font-size: 14px;
-    background: white;
     color: #183b56;
+    background: #ffffff;
+
+    outline: none;
+    transition: border-color 0.2s;
 }
 
 .auth-input-group input:focus,
 .auth-input-group select:focus {
-    border-color: #1769aa;
-    box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.1);
+    border-color: #0878b9;
 }
 
-/* PASSWORD FIELD */
+
+/* ================================
+   PASSWORD FIELD
+================================ */
 
 .password-field {
     position: relative;
+    display: flex;
+    align-items: center;
 }
 
 .password-field input {
@@ -144,113 +166,187 @@ body {
 .password-toggle {
     position: absolute;
     right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
+
     border: none;
-    background: none;
-    color: #1769aa;
+    background: transparent;
+
+    color: #0878b9;
+    font-size: 13px;
     font-weight: 600;
+
     cursor: pointer;
 }
 
-/* SUBMIT BUTTON */
+
+/* ================================
+   SUBMIT BUTTON
+================================ */
 
 .auth-submit-btn {
     width: 100%;
-    height: 49px;
-    margin-top: 10px;
-    background: #1769aa;
-    color: white;
+    height: 46px;
+
     border: none;
     border-radius: 6px;
-    font-size: 16px;
-    font-weight: 600;
+
+    background: #0878b9;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
     cursor: pointer;
-    transition: 0.3s;
+    transition: background 0.2s;
 }
 
 .auth-submit-btn:hover {
-    background: #10538a;
+    background: #056398;
 }
 
-/* ACCOUNT SWITCH */
+
+/* ================================
+   ERROR MESSAGE
+================================ */
+
+.login-error {
+    background-color: #fce8e8;
+    color: #c62828;
+
+    border: 1px solid #f5c2c2;
+    border-radius: 6px;
+
+    padding: 12px 14px;
+    margin-bottom: 15px;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* ================================
+   BOTTOM LINKS
+================================ */
 
 .auth-switch {
     text-align: center;
-    color: #777;
-    margin-top: 25px;
+    margin-top: 22px;
+
     font-size: 14px;
+    color: #718096;
 }
 
 .auth-switch a {
-    color: #1769aa;
-    font-weight: 600;
+    color: #0878b9;
     text-decoration: none;
+    font-weight: 600;
 }
 
 .auth-switch a:hover {
     text-decoration: underline;
 }
 
-/* BACK HOME */
-
 .back-home {
     display: block;
     text-align: center;
-    margin-top: 25px;
-    color: #777;
+
+    margin-top: 20px;
+
+    color: #0878b9;
     text-decoration: none;
     font-size: 14px;
 }
 
 .back-home:hover {
-    color: #1769aa;
+    text-decoration: underline;
 }
 
-/* REGISTRATION PAGE */
+
+/* ================================
+   REGISTRATION PAGE
+================================ */
 
 .register-page {
     min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.register-page .auth-form-section {
+    padding: 15px 35px;
+    overflow-y: auto;
 }
 
 .register-container {
-    max-width: 450px;
+    max-width: 560px;
 }
 
 .register-container .auth-logo {
-    margin-bottom: 25px;
+    margin-bottom: 12px;
 }
 
 .register-container .auth-heading {
-    margin-bottom: 22px;
+    margin-bottom: 14px;
+}
+
+.register-container .auth-heading h2 {
+    font-size: 26px;
+    margin-bottom: 4px;
 }
 
 .register-container .auth-input-group {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
+}
+
+.register-container .auth-input-group label {
+    margin-bottom: 5px;
+    font-size: 13px;
 }
 
 .register-container .auth-input-group input,
 .register-container .auth-input-group select {
-    height: 44px;
+    height: 38px;
 }
 
-/* RESPONSIVE DESIGN */
+.register-container form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 15px;
+}
+
+.register-container .login-error {
+    grid-column: 1 / -1;
+}
+
+.register-container #doctorFields {
+    grid-column: 1 / -1;
+
+    display: none;
+    grid-template-columns: repeat(2, 1fr);
+
+    column-gap: 15px;
+}
+
+.register-container .auth-submit-btn {
+    grid-column: 1 / -1;
+    height: 42px;
+    margin-top: 3px;
+}
+
+.register-container .auth-switch {
+    margin-top: 12px;
+}
+
+.register-container .back-home {
+    margin-top: 10px;
+}
+
+
+/* ================================
+   TABLET RESPONSIVENESS
+================================ */
 
 @media (max-width: 900px) {
-    .auth-page {
-        grid-template-columns: 0.8fr 1.2fr;
-    }
 
-    .auth-image {
-        padding: 30px;
-    }
-
-    .auth-image-content h1 {
-        font-size: 32px;
-    }
-}
-
-@media (max-width: 650px) {
     .auth-page {
         grid-template-columns: 1fr;
     }
@@ -261,20 +357,61 @@ body {
 
     .auth-form-section {
         min-height: 100vh;
-        padding: 40px 25px;
+        padding: 35px 25px;
     }
 
-    .auth-logo {
-        margin-bottom: 35px;
+    .register-page {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .register-page .auth-form-section {
+        padding: 25px;
     }
 }
 
-@media (max-width: 400px) {
-    .auth-heading h2 {
-        font-size: 26px;
+
+/* ================================
+   MOBILE RESPONSIVENESS
+================================ */
+
+@media (max-width: 650px) {
+
+    .auth-form-container {
+        max-width: 430px;
     }
 
-    .auth-form-section {
-        padding: 30px 18px;
+    .register-container form {
+        grid-template-columns: 1fr;
+    }
+
+    .register-container #doctorFields {
+        grid-template-columns: 1fr;
+    }
+
+    .register-page .auth-form-section {
+        min-height: 100vh;
+        padding: 30px 20px;
+    }
+}
+
+
+/* ================================
+   SMALL MOBILE SCREENS
+================================ */
+
+@media (max-width: 400px) {
+
+    .auth-heading h2 {
+        font-size: 25px;
+    }
+
+    .register-container .auth-heading h2 {
+        font-size: 23px;
+    }
+
+    .register-page .auth-form-section {
+        padding: 20px 15px;
     }
 }

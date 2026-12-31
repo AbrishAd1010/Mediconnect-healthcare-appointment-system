@@ -31,3 +31,40 @@ if (registerForm) {
         }
     });
 }
+
+// Doctor registration fields
+const roleSelect = document.getElementById("role");
+const doctorFields = document.getElementById("doctorFields");
+
+if (roleSelect && doctorFields) {
+
+    const specialization = document.getElementById("specialization");
+    const qualification = document.getElementById("qualification");
+    const experience = document.getElementById("experience");
+
+    function updateDoctorFields() {
+
+        if (roleSelect.value === "doctor") {
+
+            doctorFields.style.display = "grid";
+
+            specialization.required = true;
+            qualification.required = true;
+            experience.required = true;
+
+        } else {
+
+            doctorFields.style.display = "none";
+
+            specialization.required = false;
+            qualification.required = false;
+            experience.required = false;
+        }
+    }
+
+    roleSelect.addEventListener("change", updateDoctorFields);
+
+    // Also handles the form when it reloads after an error
+    updateDoctorFields();
+}
+

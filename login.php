@@ -2,6 +2,7 @@
 
 session_start();
 
+$errorMessage = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -23,36 +24,61 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $user = $login->fetch(PDO::FETCH_ASSOC);
 
+    // Check email and password
+    if (!$user || !password_verify($password, $user["password"])) {
 
-    if (!$user) {
-        echo "User not found!";
+        $errorMessage = "Invalid email or password.";
+
     } else {
-        echo "User found: " . $user["full_name"];
 
-        if (password_verify($password, $user["password"])) {
+        // Check doctor's approval status
+        if ($user["role"] === "doctor") {
+
+            $sql = "SELECT status FROM doctors WHERE user_id = :user_id";
+
+            $check = $conn->prepare($sql);
+
+            $check->execute([
+                ":user_id" => $user["user_id"]
+            ]);
+
+            $doctor = $check->fetch(PDO::FETCH_ASSOC);
+
+            if (!$doctor || $doctor["status"] !== "approved") {
+
+                $errorMessage = "Your doctor account has not been approved yet.";
+
+            }
+        }
+
+        // Continue login only if there is no error
+        if ($errorMessage === "") {
 
             $_SESSION["user_id"] = $user["user_id"];
             $_SESSION["full_name"] = $user["full_name"];
             $_SESSION["role"] = $user["role"];
 
             if ($user["role"] === "patient") {
+
                 header("Location: patient/dashboard.php");
 
             } elseif ($user["role"] === "doctor") {
+
                 header("Location: doctor/dashboard.php");
 
             } elseif ($user["role"] === "admin") {
+
                 header("Location: admin/dashboard.php");
             }
 
             exit();
-        } else {
-            echo "Incorrect password!";
         }
     }
 }
 
 ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -90,7 +116,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <p>Sign in to continue to your account.</p>
                 </div>
 
-                <form action="login.php" method="POST" id="loginForm" autocomplete="off">
+                <form action="login.php" method="POST" id="loginForm">
+                    <?php if ($errorMessage !== ""): ?>
+                        <div class="login-error">
+                            <?= htmlspecialchars($errorMessage) ?>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="auth-input-group">
                         <label for="email">Email Address</label>

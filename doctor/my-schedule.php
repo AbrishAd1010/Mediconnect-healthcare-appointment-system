@@ -1,3 +1,4 @@
+
 <?php
 
 session_start();
@@ -8,34 +9,29 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "doctor") {
     exit();
 }
 
+// Connect to database
 require_once __DIR__ . "/../config/database.php";
 
 $database = new Database();
-
-
 $conn = $database->connect();
 
-
+// Get the logged-in doctor's ID
 $user_id = $_SESSION["user_id"];
-
 
 $sql = "SELECT doctors.doctor_id, users.full_name
         FROM doctors
         JOIN users ON doctors.user_id = users.user_id
         WHERE doctors.user_id = :user_id";
-;
 
 $stmt = $conn->prepare($sql);
-
 $stmt->execute([
     ":user_id" => $user_id
 ]);
 
 $doctor = $stmt->fetch(PDO::FETCH_ASSOC);
-
 $doctor_id = $doctor["doctor_id"];
 
-
+// Remove a schedule
 if (isset($_POST["remove_schedule"])) {
 
     $schedule_id = $_POST["schedule_id"];
@@ -43,7 +39,12 @@ if (isset($_POST["remove_schedule"])) {
     $sql = "DELETE FROM schedules
             WHERE schedule_id = :schedule_id
             AND doctor_id = :doctor_id
-            AND is_booked = 0";
+            AND is_booked = 0
+            AND NOT EXISTS (
+                SELECT 1
+                FROM appointments
+                WHERE appointments.schedule_id = schedules.schedule_id
+            )";
 
     $stmt = $conn->prepare($sql);
 
@@ -55,14 +56,14 @@ if (isset($_POST["remove_schedule"])) {
     if ($stmt->rowCount() > 0) {
         $_SESSION["scheduleMessage"] = "Schedule removed successfully!";
     } else {
-        $_SESSION["scheduleMessage"] = "Schedule could not be removed. It may already be booked.";
+        $_SESSION["scheduleMessage"] = "Schedule could not be removed. It may be booked or linked to an appointment.";
     }
 
     header("Location: my-schedule.php");
     exit();
-}
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+// Add a new schedule
+} elseif ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $date = $_POST["date"];
     $start_time = $_POST["start_time"];
@@ -88,14 +89,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit();
 }
 
-//retrives the sucess message
-
+// Retrieve the success message
 if (isset($_SESSION["scheduleMessage"])) {
     $successMessage = $_SESSION["scheduleMessage"];
     unset($_SESSION["scheduleMessage"]);
 }
 
-
+// Get all schedules belonging to this doctor
 $sql = "SELECT schedule_id, available_date, start_time, end_time, is_booked
         FROM schedules
         WHERE doctor_id = :doctor_id
@@ -108,10 +108,6 @@ $stmt->execute([
 ]);
 
 $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-
-
 
 ?>
 
@@ -141,6 +137,7 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h1>My Schedule</h1>
                     <p>Manage your available appointment dates and times.</p>
                 </div>
+
                 <?php if (isset($successMessage)): ?>
                     <p class="success-message">
                         <?= htmlspecialchars($successMessage) ?>
@@ -179,6 +176,7 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <h2>Available Time Slots</h2>
 
                     <div class="table-responsive">
+
                         <table class="appointment-table">
 
                             <thead>
@@ -186,40 +184,70 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <th>Date</th>
                                     <th>Day</th>
                                     <th>Time</th>
+                                    <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
 
                             <tbody>
+
                                 <?php foreach ($schedules as $schedule): ?>
+
                                     <tr>
-                                        <td><?= htmlspecialchars($schedule['available_date']) ?></td>
 
                                         <td>
-                                            <?= date("l", strtotime($schedule['available_date'])) ?>
+                                            <?= htmlspecialchars($schedule["available_date"]) ?>
                                         </td>
 
                                         <td>
-                                            <?= date("h:i A", strtotime($schedule['start_time'])) ?>
+                                            <?= date("l", strtotime($schedule["available_date"])) ?>
+                                        </td>
+
+                                        <td>
+                                            <?= date("h:i A", strtotime($schedule["start_time"])) ?>
                                             -
-                                            <?= date("h:i A", strtotime($schedule['end_time'])) ?>
+                                            <?= date("h:i A", strtotime($schedule["end_time"])) ?>
                                         </td>
 
                                         <td>
-                                            <form action="" method="POST">
-                                                <input type="hidden" name="schedule_id"
-                                                    value="<?= $schedule['schedule_id'] ?>">
-
-                                                <button type="submit" name="remove_schedule" class="action-btn reject-btn">
-                                                    Remove
-                                                </button>
-                                            </form>
+                                            <?= $schedule["is_booked"] == 1 ? "Booked" : "Available" ?>
                                         </td>
+
+                                        <td>
+
+                                            <?php if ($schedule["is_booked"] == 0): ?>
+
+                                                <form action="" method="POST">
+
+                                                    <input type="hidden"
+                                                        name="schedule_id"
+                                                        value="<?= $schedule["schedule_id"] ?>">
+
+                                                    <button
+                                                        type="submit"
+                                                        name="remove_schedule"
+                                                        class="action-btn reject-btn">
+                                                        Remove
+                                                    </button>
+
+                                                </form>
+
+                                            <?php else: ?>
+
+                                                Booked
+
+                                            <?php endif; ?>
+
+                                        </td>
+
                                     </tr>
+
                                 <?php endforeach; ?>
+
                             </tbody>
 
                         </table>
+
                     </div>
 
                 </div>
@@ -231,5 +259,4 @@ $schedules = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
 </body>
-
 </html>

@@ -6,7 +6,7 @@
     </div>
 
     <div class="patient-info">
-        <span><?= htmlspecialchars($adminName) ?></span>
+       <?= htmlspecialchars($_SESSION["full_name"]) ?>
     </div>
 
 </header>

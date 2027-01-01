@@ -27,7 +27,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
         <a href="appointments.php" class="<?= $currentPage == 'appointments.php' ? 'active' : '' ?>">
             Appointments
         </a>
-        <a href="messages.php" class="<?= $currentPage == 'messages.php' ? 'active' : '' ?>">
+        <a href="messages.php" class="<?= $currentPage == 'messagess.php' ? 'active' : '' ?>">
             Messages
         </a>
 
